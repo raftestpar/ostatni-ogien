@@ -3,6 +3,7 @@ name: iOS
 on:
   push:
     branches: [ios]
+concurrency: {group: ios, cancel-in-progress: true}
 permissions:
   contents: read
 jobs:
@@ -17,17 +18,31 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: xcodebuild -version && xcrun simctl list devices available
-      - name: Próby
+      - name: Symulator
         env: {TYP: "${{ matrix.typ }}"}
         run: |
-          set -o pipefail
           W=$([ $TYP = telefon ] && echo 'iPhone.*Pro Max' || echo 'iPad Pro 13')
           ID=$(xcrun simctl list devices available | grep -E "$W" | tail -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot $ID; xcrun simctl bootstatus $ID
-          xcodebuild test -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination "id=$ID" -resultBundlePath wynik.xcresult 2>&1 | tee log.txt | grep -E 'error|warning:|Test Case|\*\*|failed' 
+          echo "ID=$ID" >> $GITHUB_ENV; xcrun simctl boot $ID
+      - name: Budowanie
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination "id=$ID" -derivedDataPath dd 2>&1 | tee log.txt | grep -E 'error|warning:|\*\*'
+      - name: Uruchomienie
+        timeout-minutes: 8
+        run: |
+          mkdir -p zdjecia; xcrun simctl bootstatus $ID
+          xcrun simctl install $ID dd/Build/Products/Debug-iphonesimulator/OstatniOgien.app
+          xcrun simctl launch $ID pl.ostatniogien.gra -AppleLanguages '(pl)'
+          sleep 25; xcrun simctl io $ID screenshot zdjecia/0-start.png
+      - name: Próby
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination "id=$ID" -derivedDataPath dd -resultBundlePath wynik.xcresult 2>&1 | tee -a log.txt | grep -E 'error|Test Case|\*\*|failed'
       - name: Zdjęcia
         if: always()
-        run: xcrun xcresulttool export attachments --path wynik.xcresult --output-path zdjecia
+        run: xcrun xcresulttool export attachments --path wynik.xcresult --output-path zdjecia/proby
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "zdjecia-${{ matrix.typ }}", path: "zdjecia\nlog.txt", retention-days: 7}
