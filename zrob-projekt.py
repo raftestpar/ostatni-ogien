@@ -36,7 +36,7 @@ A=r(10,'OstatniOgien.app')
 open('OstatniOgien.xcodeproj/xcshareddata/xcschemes/OstatniOgien.xcscheme','w').write(f'''<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="2600" version="1.7">
 <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES"><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">{A}</BuildActionEntry></BuildActionEntries></BuildAction>
-<TestAction buildConfiguration="Debug"><Testables><TestableReference skipped="NO">{r(11,'Proby.xctest')}</TestableReference></Testables></TestAction>
+<TestAction buildConfiguration="Debug" preferredScreenCaptureFormat="screenshots"><Testables><TestableReference skipped="NO">{r(11,'Proby.xctest')}</TestableReference></Testables></TestAction>
 <LaunchAction buildConfiguration="Debug"><BuildableProductRunnable>{A}</BuildableProductRunnable></LaunchAction>
 <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
 </Scheme>

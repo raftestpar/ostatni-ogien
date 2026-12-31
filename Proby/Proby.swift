@@ -4,6 +4,8 @@ import XCTest
 final class Proby: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
+    override func tearDown() { XCUIApplication().terminate() }
+
     private func zdjecie(_ n: String) {
         let z = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         z.name = n

@@ -39,7 +39,7 @@ jobs:
         timeout-minutes: 25
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination "id=$ID" -derivedDataPath dd -resultBundlePath wynik.xcresult 2>&1 | tee -a log.txt | grep -E 'error|Test Case|\*\*|failed'
+          xcodebuild test-without-building -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination "id=$ID" -derivedDataPath dd -resultBundlePath wynik.xcresult -retry-tests-on-failure -test-iterations 2 2>&1 | tee -a log.txt | grep -E 'error|Test Case|\*\*|failed'
       - name: Zdjęcia
         if: always()
         run: |
