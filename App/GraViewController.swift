@@ -21,6 +21,7 @@ final class GraViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         k.setURLSchemeHandler(PlikiGry(), forURLScheme: "gra")
         k.mediaTypesRequiringUserActionForPlayback = []
         k.allowsInlineMediaPlayback = true
+        k.defaultWebpagePreferences.preferredContentMode = .mobile
         k.userContentController.add(SlabyOdbiorca(self), name: "gra")
         #if DEBUG
         // Próba: przeglądarka zapomina wszystko, więc zapis musi wrócić z pliku.
@@ -42,14 +43,18 @@ final class GraViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
         view.addSubview(web)
+        PlikiGry.skala = min(view.bounds.width, view.bounds.height) >= 700 ? 1.35 : 1
         web.load(URLRequest(url: Self.start))
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        // Na iPadzie przyciski i napisy byłyby za małe, więc całość jest powiększona.
-        let z: CGFloat = min(view.bounds.width, view.bounds.height) >= 700 ? 1.35 : 1
-        if web.pageZoom != z { web.pageZoom = z }
+        // Na iPadzie przyciski i napisy byłyby za małe, więc całość jest powiększona. W wąskim oknie nie.
+        // (pageZoom się nie nadaje: gra widzi wtedy szerokość sprzed powiększenia i wychodzi poza ekran.)
+        let z = min(view.bounds.width, view.bounds.height) >= 700 ? 1.35 : 1
+        guard z != PlikiGry.skala else { return }
+        PlikiGry.skala = z
+        web.evaluateJavaScript("document.querySelector('meta[name=viewport]').content='\(PlikiGry.widok)'")
     }
 
     // MARK: wiadomości z gry

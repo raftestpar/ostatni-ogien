@@ -2,6 +2,13 @@ import WebKit
 
 /// Podaje grze pliki z folderu gra/ w aplikacji.
 final class PlikiGry: NSObject, WKURLSchemeHandler {
+    /// Powiększenie całej gry i odpowiadający mu opis widoku strony.
+    static var skala = 1.0
+    static var widok: String {
+        (skala == 1 ? "width=device-width," : "")
+            + "initial-scale=\(skala),minimum-scale=\(skala),maximum-scale=\(skala),user-scalable=no,viewport-fit=cover"
+    }
+
     private let folder = Bundle.main.resourceURL!.appendingPathComponent("gra", isDirectory: true).standardizedFileURL
     private static let typy = ["html": "text/html", "js": "text/javascript", "css": "text/css",
                                "woff2": "font/woff2", "txt": "text/plain", "png": "image/png"]
@@ -19,7 +26,7 @@ final class PlikiGry: NSObject, WKURLSchemeHandler {
             // Dodatki dla iOS wczytują się przed grą, a strony nie da się powiększyć dwoma palcami.
             dane = Data(String(decoding: d, as: UTF8.self)
                 .replacingOccurrences(of: "<head>", with: "<head><script src=\"ios.js\"></script>")
-                .replacingOccurrences(of: "initial-scale=1,", with: "initial-scale=1,maximum-scale=1,user-scalable=no,").utf8)
+                .replacingOccurrences(of: "width=device-width,initial-scale=1,viewport-fit=cover", with: Self.widok).utf8)
         }
         let typ = Self.typy[plik.pathExtension] ?? "application/octet-stream"
         let n = ["Content-Type": typ.hasPrefix("text/") ? typ + "; charset=utf-8" : typ, "Cache-Control": "no-store"]

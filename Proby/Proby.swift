@@ -67,6 +67,7 @@ final class Proby: XCTestCase {
             XCUIDevice.shared.orientation = .landscapeLeft
             sleep(3)
             zdjecie("7-poziomo")
+            XCTAssertTrue(a.webViews.buttons["Spielen"].firstMatch.isHittable, "Przycisk poza ekranem")
             XCUIDevice.shared.orientation = .portrait
         }
     }
