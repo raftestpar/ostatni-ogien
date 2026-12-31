@@ -21,6 +21,9 @@ final class Proby: XCTestCase {
     private func dotknij(_ a: XCUIApplication, _ n: String) {
         let b = a.webViews.buttons[n].firstMatch
         XCTAssertTrue(b.waitForExistence(timeout: 60), "Brak przycisku \(n)")
+        // Napisy są na ekranie, zanim gra się wczyta, a symulator w GitHubie jest powolny.
+        if n == "Graj" { sleep(20) }
+        XCTAssertFalse(a.staticTexts["blad"].exists, a.staticTexts["blad"].exists ? a.staticTexts["blad"].label : "")
         b.tap()
     }
 
@@ -30,7 +33,7 @@ final class Proby: XCTestCase {
         sleep(2)
         zdjecie("1-tytul")
         dotknij(a, "Graj")
-        sleep(3)
+        sleep(8)
         zdjecie("2-opowiesc")
         for _ in 0..<8 {
             let b = a.webViews.buttons["Dalej"].firstMatch
@@ -45,11 +48,9 @@ final class Proby: XCTestCase {
         for (n, arg) in [("4-po-powrocie", []), ("5-zapis-z-pliku", ["-probaBezPamieci"])] {
             a = gra("pl", arg)
             dotknij(a, "Graj")
-            sleep(4)
-            zdjecie(n)
-            if n.hasPrefix("4") { print(a.webViews.firstMatch.debugDescription) }
             let naMapie = a.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[cd] 'Dotknij lasu'")).firstMatch
             XCTAssertTrue(naMapie.waitForExistence(timeout: 20), "Gra nie wróciła na mapę")
+            zdjecie(n)
             XCTAssertFalse(a.webViews.buttons["Dalej"].exists, "Opowieść zaczęła się od nowa, czyli zapis przepadł")
             a.terminate()
         }
@@ -57,7 +58,7 @@ final class Proby: XCTestCase {
 
     func testJezykITabletWPoziomie() {
         let a = gra("de")
-        sleep(8)
+        sleep(25)
         zdjecie("6-niemiecki")
         XCTAssertFalse(a.webViews.buttons["Graj"].exists)
         if UIDevice.current.userInterfaceIdiom == .pad {

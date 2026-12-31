@@ -21,7 +21,7 @@ jobs:
       - name: Symulator
         env: {TYP: "${{ matrix.typ }}"}
         run: |
-          W=$([ $TYP = telefon ] && echo 'iPhone.*Pro Max' || echo 'iPad Pro 13')
+          W=$([ $TYP = telefon ] && echo 'iPhone.*Pro Max' || echo 'iPad mini')
           ID=$(xcrun simctl list devices available | grep -E "$W" | tail -1 | grep -oE '[0-9A-F-]{36}')
           echo "ID=$ID" >> $GITHUB_ENV; xcrun simctl boot $ID
       - name: Budowanie
@@ -29,7 +29,7 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination "id=$ID" -derivedDataPath dd 2>&1 | tee log.txt | grep -E 'error|warning:|\*\*'
       - name: Uruchomienie
-        timeout-minutes: 8
+        timeout-minutes: 15
         run: |
           mkdir -p zdjecia; xcrun simctl bootstatus $ID
           xcrun simctl install $ID dd/Build/Products/Debug-iphonesimulator/OstatniOgien.app
@@ -44,7 +44,7 @@ jobs:
         if: always()
         run: |
           xcrun xcresulttool export attachments --path wynik.xcresult --output-path zdjecia/proby || true
-          rm -f zdjecia/proby/*.mp4; cat zdjecia/proby/manifest.json | grep -E 'exportedFileName|suggested' || true
+          rm -f zdjecia/proby/*.mp4; cat zdjecia/proby/manifest.json | grep -E 'exportedFileName|suggested' | grep -A1 png || true
           # małe podglądy w dzienniku, żeby dało się je obejrzeć bez pobierania paczki
           for f in zdjecia/*.png zdjecia/proby/*.png; do
             sips -Z 800 -s format jpeg -s formatOptions 55 "$f" --out p.jpg > /dev/null && echo "@@FOTO $(basename "$f") $(base64 -i p.jpg | tr -d '\n')"

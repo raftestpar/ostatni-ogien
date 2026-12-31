@@ -61,6 +61,14 @@ final class GraViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             let styl: UIImpactFeedbackGenerator.FeedbackStyle = ms < 60 ? .medium : .heavy
             UIImpactFeedbackGenerator(style: styl).impactOccurred()
         }
+        #if DEBUG
+        if let b = d["blad"] as? String { // w próbach błąd gry ma być widać na zdjęciu
+            let n = UILabel(frame: view.bounds.insetBy(dx: 20, dy: 80))
+            n.numberOfLines = 0; n.text = b; n.textColor = .white; n.backgroundColor = .red
+            n.accessibilityIdentifier = "blad"
+            view.addSubview(n)
+        }
+        #endif
         if d["zle"] != nil { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
     }
 

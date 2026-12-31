@@ -26,13 +26,15 @@ final class Zapis {
         return """
         (()=>{const D=\(j),L=localStorage,P=Storage.prototype,u=P.setItem,r=P.removeItem,
         w=o=>window.webkit.messageHandlers.gra.postMessage(o);
+        addEventListener('error',e=>w({blad:e.message+' '+e.filename+':'+e.lineno}));
         for(const k in D)if(L.getItem(k)===null)u.call(L,k,D[k]);
         for(let i=0;i<L.length;i++){const k=L.key(i);if(!(k in D))w({klucz:k,wartosc:L.getItem(k)})}
         P.setItem=function(k,v){u.call(this,k,v);if(this===L)w({klucz:String(k),wartosc:String(v)})};
         P.removeItem=function(k){r.call(this,k);if(this===L)w({klucz:String(k)})};
         navigator.vibrate=d=>{w(Array.isArray(d)?{zle:1}:{drgnij:d});return true};
         const s=document.createElement('style');
-        s.textContent='*{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}';
+        s.textContent='*{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}'+
+        '#card{background-color:#e5b26b!important}'; // tło karty, zanim wczyta się jej obrazek
         document.head.append(s)})();
         """
     }
