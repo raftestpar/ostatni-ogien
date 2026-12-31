@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   proba:
-    runs-on: xcode-27
+    runs-on: ${{ matrix.typ == 'telefon' && 'xcode-27' || 'macos-26' }} # dwa wydania Xcode, a na macos-26 krótsza kolejka
     timeout-minutes: 45
     strategy:
       fail-fast: false
