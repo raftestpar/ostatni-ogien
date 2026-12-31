@@ -1,0 +1,39 @@
+# Buduje aplikację na iPhone'a i iPada i sprawdza ją na symulatorach. Bez podpisu i bez wysyłania do sklepu.
+name: iOS
+on:
+  push:
+    branches: [ios]
+permissions:
+  contents: read
+jobs:
+  proba:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        typ: [telefon, tablet]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: xcodebuild -version && xcrun simctl list devices available
+      - name: Próby
+        env: {TYP: "${{ matrix.typ }}"}
+        run: |
+          set -o pipefail
+          W=$([ $TYP = telefon ] && echo 'iPhone.*Pro Max' || echo 'iPad Pro 13')
+          ID=$(xcrun simctl list devices available | grep -E "$W" | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcodebuild test -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination "id=$ID" -resultBundlePath wynik.xcresult 2>&1 | tee log.txt | grep -E 'error|warning:|Test Case|\*\*|failed' 
+      - name: Zdjęcia
+        if: always()
+        run: xcrun xcresulttool export attachments --path wynik.xcresult --output-path zdjecia
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "zdjecia-${{ matrix.typ }}", path: "zdjecia\nlog.txt", retention-days: 7}
+      - name: Paczka wydania (bez podpisu)
+        if: matrix.typ == 'telefon'
+        run: |
+          set -o pipefail
+          xcodebuild archive -project OstatniOgien.xcodeproj -scheme OstatniOgien -destination 'generic/platform=iOS' -archivePath a.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E 'error|warning:|\*\*'
+          A=a.xcarchive/Products/Applications/OstatniOgien.app; ls $A $A/gra; plutil -p $A/Info.plist; du -sh $A
