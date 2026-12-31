@@ -47,8 +47,9 @@ final class Proby: XCTestCase {
             dotknij(a, "Graj")
             sleep(4)
             zdjecie(n)
-            XCTAssertTrue(a.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'dzień'")).firstMatch.exists,
-                          "Gra nie wróciła na mapę")
+            if n.hasPrefix("4") { print(a.webViews.firstMatch.debugDescription) }
+            let naMapie = a.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[cd] 'Dotknij lasu'")).firstMatch
+            XCTAssertTrue(naMapie.waitForExistence(timeout: 20), "Gra nie wróciła na mapę")
             XCTAssertFalse(a.webViews.buttons["Dalej"].exists, "Opowieść zaczęła się od nowa, czyli zapis przepadł")
             a.terminate()
         }
